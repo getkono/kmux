@@ -15,8 +15,11 @@ allow-indexing-slicing-in-tests = true
 # is debugging residue anywhere, and `unreachable!` in a test asserts a claim
 # about the code under test that should be written as an assertion instead.
 
-# Match the rust-toolchain.toml / mise.toml pin so clippy's msrv-aware lints
-# (`manual_let_else`, `unnested_or_patterns`, ...) suggest only what compiles.
+# The floor for clippy's msrv-aware lints (`manual_let_else`,
+# `unnested_or_patterns`, ...): they suggest only what compiles on 1.96. It is a
+# floor, not the toolchain, which floats on stable (rust-toolchain.toml); a new
+# stable does not move it. Raise it deliberately when newer std APIs are wanted
+# in suggestions, and expect the lint gate to move with it.
 msrv = "1.96.0"
 
 # `too_many_lines` is the executable form of docs/testing.md R4: a 900-line

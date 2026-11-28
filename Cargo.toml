@@ -109,7 +109,7 @@ zstd = "0.13"
 
 # GPU terminal rendering (kmux-render). Optional: only compiled when a frontend
 # enables its `gpu` feature. swash/etagere/fontdb back the glyph atlas and font
-# metrics. Versions verified to resolve on the pinned rust 1.96.0 toolchain.
+# metrics. Versions verified to resolve on rust 1.96.0; the toolchain now floats on stable.
 wgpu = "29"
 swash = "0.2"
 etagere = "0.3"

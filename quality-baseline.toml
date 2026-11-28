@@ -26,9 +26,10 @@
 # See docs/quality-gates.md.
 
 [meta]
-# Recorded so a toolchain upgrade cannot masquerade as a regression -- or, worse,
-# absorb one by changing what a lint fires on in the same commit that changes
-# the code. `mise run baseline` restamps it.
+# The rustc the counts were last measured on. The toolchain floats on stable, so
+# this is context, not a pin: the lint gate prints it beside any failure, so a
+# count a new compiler moved is not mistaken for a regression -- and is fixed or
+# re-measured in a commit of its own. `mise run baseline` restamps it.
 rustc = "1.96.0"
 
 # The lints the gate injects with `--force-warn`, which outranks both

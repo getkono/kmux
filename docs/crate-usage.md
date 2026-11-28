@@ -301,7 +301,7 @@ deliberately stricter:
 | `clap_complete` | `~4.6` | `unstable-dynamic` and clap's `unstable-ext` track clap's minor version. Keep it in lockstep with clap 4.6.x. See [shell-completion.md](shell-completion.md) |
 
 Toolchain-sensitive versions (the wgpu stack) are verified to resolve on the
-pinned toolchain in `rust-toolchain.toml`. Releases do not touch
+toolchain `rust-toolchain.toml` selects, the latest stable. Releases do not touch
 `[workspace.dependencies]` — see [releasing.md](releasing.md).
 
 ## Adding or removing a dependency

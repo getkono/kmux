@@ -41,9 +41,10 @@ pub struct Baseline {
 /// block verbatim apart from the toolchain stamp, so its comments survive.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Meta {
-    /// The toolchain the counts were measured on. A compiler upgrade changes
-    /// what lints fire, so it must not be able to masquerade as a regression
-    /// (or, worse, silently absorb one).
+    /// The toolchain the counts were last measured on. The toolchain floats on
+    /// stable, so this is context rather than a gate: the lint gate reports a
+    /// mismatch beside any failure, so a count that moved with the compiler is
+    /// not mistaken for a regression the change under review caused.
     pub rustc: String,
     /// The lints the gate injects. Anything measured at zero belongs in
     /// `[workspace.lints]` instead, where the compiler holds it for free.
