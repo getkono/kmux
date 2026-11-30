@@ -150,14 +150,17 @@ fn lint_gate(write: bool) -> Result<()> {
     let rustc = lint::rustc_version()?;
     let mut failures: Vec<String> = Vec::new();
 
-    if rustc != baseline.meta.rustc {
-        failures.push(format!(
-            "toolchain changed: baseline was measured on rustc {}, this is rustc {rustc}.\n  \
-             A compiler upgrade changes what fires, so re-measure deliberately \
-             (`mise run baseline`) in a commit of its own.",
+    // The toolchain floats on stable, so a mismatch is the normal state after a
+    // release, not a failure: the budgets are still compared, and a compiler
+    // that changed what fires fails them like any other change would. The
+    // stamp's job is to say so next to those failures, so a count that moved
+    // with the compiler is not mistaken for one the change under review moved.
+    let toolchain_note = (rustc != baseline.meta.rustc).then(|| {
+        format!(
+            "baseline was measured on rustc {}, this is rustc {rustc}",
             baseline.meta.rustc
-        ));
-    }
+        )
+    });
 
     // Hard-gate violations: lints the workspace already holds at zero, so no
     // budget applies and nothing about the ratchet can excuse them.
@@ -205,10 +208,20 @@ fn lint_gate(write: bool) -> Result<()> {
     if failures.is_empty() {
         let total: usize = measured.counts.values().sum();
         println!("lint gate: {total} budgeted violations, all within budget");
+        if let Some(note) = &toolchain_note {
+            println!("lint gate: note: {note}; `mise run baseline` restamps it");
+        }
         return Ok(());
     }
     for f in &failures {
         eprintln!("lint gate: {f}");
+    }
+    if let Some(note) = &toolchain_note {
+        eprintln!(
+            "lint gate: toolchain: {note}. If the failures above are the new \
+             compiler's rather than this change's, fix them (or re-measure with \
+             `mise run baseline`) in a commit of their own."
+        );
     }
     bail!(
         "{} quality-gate failure(s). Fix the code, or — if a budget really must \

@@ -53,6 +53,11 @@ jobs:
           install: true
           cache: true
 
+      # The toolchain floats on stable; see ci.yml's Check job.
+      - name: Record the rustc version (cache key)
+        id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
       # A key of its own (issue #234): a sweep that missed the cache saved its
       # `target/` under the key every CI job restores, and what a sweep leaves
       # there is not what those jobs build. It still warm-starts from theirs.
@@ -63,10 +68,10 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-mutants-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-mutants-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-            ${{ runner.os }}-cargo-mutants-
+            ${{ runner.os }}-cargo-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
+            ${{ runner.os }}-cargo-mutants-${{ steps.rustc.outputs.version }}-
 
       - name: Cache zig build artefacts
         uses: actions/cache@v4

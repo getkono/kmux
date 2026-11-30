@@ -105,6 +105,11 @@ jobs:
           install: true
           cache: true
 
+      # The toolchain floats on stable; see ci.yml's Check job.
+      - name: Record the rustc version (cache key)
+        id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
       - name: Cache cargo
         uses: actions/cache@v4
         with:
@@ -112,7 +117,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ matrix.target }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ matrix.target }}-cargo-release-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Cache zig build artefacts
         uses: actions/cache@v4

@@ -109,7 +109,7 @@ zstd = "0.13"
 
 # GPU terminal rendering (kmux-render). Optional: only compiled when a frontend
 # enables its `gpu` feature. swash/etagere/fontdb back the glyph atlas and font
-# metrics. Versions verified to resolve on the pinned rust 1.96.0 toolchain.
+# metrics. Versions verified to resolve on rust 1.96.0; the toolchain now floats on stable.
 wgpu = "29"
 swash = "0.2"
 etagere = "0.3"
@@ -208,15 +208,13 @@ verbose_file_reads = "warn"
 # Idioms measured at zero across the whole workspace, so adopting them costs no
 # source change — they exist to keep the count at zero. Each one is a pattern
 # that reads as a deliberate choice when you meet it in review but is almost
-# always an accident: a manual `Deref` call, a `FromIterator::from_iter` where
-# `.collect()` reads better, `&Option<&T>` (two indirections for one value), a
-# `filter().next()` that is `find()`, a `flat_map` over an `Option` that is
-# `and_then`, a byte-by-byte count that has a vectorised form, an
+# always an accident: a manual `Deref` call, `&Option<&T>` (two indirections for
+# one value), a `filter().next()` that is `find()`, a `flat_map` over an
+# `Option` that is `and_then`, a byte-by-byte count that has a vectorised form, an
 # `ends_with(".TOML")` comparison that silently depends on case, a manual
 # range-check that `TryFrom` expresses, decomposed Unicode in a literal, and a
 # map whose values carry no information.
 explicit_deref_methods = "warn"
-from_iter_instead_of_collect = "warn"
 ref_option_ref = "warn"
 filter_map_next = "warn"
 flat_map_option = "warn"

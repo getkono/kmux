@@ -26,7 +26,7 @@ jobs:
           cache: true
 
       # mise's cache stores its own tool dir but not the rustup toolchain, and a
-      # cache hit skips the rust (re)install — so the 1.96.0 toolchain that
+      # cache hit skips the rust (re)install — so the stable toolchain that
       # rust-toolchain.toml auto-provisions can land minimal, without rustfmt or
       # clippy, and `cargo fmt`/`cargo clippy` below then fail with "'cargo-fmt'
       # is not installed". Add the components explicitly: idempotent, and the
@@ -36,6 +36,13 @@ jobs:
       - name: Ensure rustfmt + clippy components
         run: rustup component add rustfmt clippy
 
+      # The toolchain floats on stable, so the compiler is part of what a cached
+      # `target/` is valid for: without it in the key, a new release would keep
+      # restoring artefacts it must rebuild, and never save fresh ones.
+      - name: Record the rustc version (cache key)
+        id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
       - name: Cache cargo
         uses: actions/cache@v4
         with:
@@ -43,7 +50,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Cache zig build artefacts
         uses: actions/cache@v4
@@ -155,6 +162,11 @@ jobs:
           install: true
           cache: true
 
+      # The toolchain floats on stable; see the Check job.
+      - name: Record the rustc version (cache key)
+        id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
       # Restore only: with `--in-place` this `target/` ends up holding mutant
       # builds, which are no use to the next job that restores the cache.
       - name: Cache cargo
@@ -164,7 +176,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Cache zig build artefacts
         uses: actions/cache@v4
@@ -295,6 +307,11 @@ jobs:
       - name: Ensure rustfmt + clippy components
         run: rustup component add rustfmt clippy
 
+      # The toolchain floats on stable; see the Check job.
+      - name: Record the rustc version (cache key)
+        id: rustc
+        run: echo "version=$(rustc -V | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
       - name: Cache cargo
         uses: actions/cache@v4
         with:
@@ -302,7 +319,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ steps.rustc.outputs.version }}-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Cache zig build artefacts
         uses: actions/cache@v4

@@ -105,11 +105,14 @@ point of the whole exercise; the baseline is scaffolding, not architecture.
 
 ### Toolchain stamps
 
-`[meta].rustc` records the toolchain the counts were measured on. A compiler
-upgrade changes what fires, so without the stamp an upgrade could masquerade as
-a regression — or, worse, absorb one in the same commit that changes code. The
-gate fails on a mismatch and asks for a deliberate re-measure in a commit of its
-own.
+`[meta].rustc` records the toolchain the counts were last measured on. The
+toolchain floats on stable (`rust-toolchain.toml`), so a mismatch is the normal
+state after a release and is not itself a failure: the gate still compares every
+budget, and prints the stamp beside any failure. A compiler that changed what
+fires then shows up as failures on a change that did not cause them, labelled as
+the toolchain's — fix the lints, or re-measure with `mise run baseline`, in a
+commit of its own rather than in the commit that changes code. A passing run on
+a newer compiler prints a note; `mise run baseline` restamps it.
 
 ## Structural rules
 

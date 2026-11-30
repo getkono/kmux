@@ -15,10 +15,6 @@ allow-indexing-slicing-in-tests = true
 # is debugging residue anywhere, and `unreachable!` in a test asserts a claim
 # about the code under test that should be written as an assertion instead.
 
-# Match the rust-toolchain.toml / mise.toml pin so clippy's msrv-aware lints
-# (`manual_let_else`, `unnested_or_patterns`, ...) suggest only what compiles.
-msrv = "1.96.0"
-
 # `too_many_lines` is the executable form of docs/testing.md R4: a 900-line
 # dispatcher yields exactly ONE body-replacement mutant, so function size is a
 # direct cap on how much resolution the mutation score can ever have. 100 lines
